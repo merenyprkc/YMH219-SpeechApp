@@ -61,6 +61,7 @@
             this.btnBaslat.TabIndex = 1;
             this.btnBaslat.Text = "Başlat";
             this.btnBaslat.UseVisualStyleBackColor = true;
+            this.btnBaslat.Click += new System.EventHandler(this.btnBaslat_Click);
             //
             // btnDuraklat
             //
@@ -71,6 +72,7 @@
             this.btnDuraklat.TabIndex = 2;
             this.btnDuraklat.Text = "Duraklat";
             this.btnDuraklat.UseVisualStyleBackColor = true;
+            this.btnDuraklat.Click += new System.EventHandler(this.btnDuraklat_Click);
             //
             // btnDurdur
             //
@@ -81,6 +83,7 @@
             this.btnDurdur.TabIndex = 3;
             this.btnDurdur.Text = "Durdur";
             this.btnDurdur.UseVisualStyleBackColor = true;
+            this.btnDurdur.Click += new System.EventHandler(this.btnDurdur_Click);
             //
             // btnTemizle
             //
@@ -90,6 +93,7 @@
             this.btnTemizle.TabIndex = 4;
             this.btnTemizle.Text = "Temizle";
             this.btnTemizle.UseVisualStyleBackColor = true;
+            this.btnTemizle.Click += new System.EventHandler(this.btnTemizle_Click);
             //
             // lblDurum
             //
@@ -112,6 +116,7 @@
             this.Controls.Add(this.lblDurum);
             this.Name = "Form1";
             this.Text = "Konuşma Uygulaması";
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.Form1_FormClosing);
             this.ResumeLayout(false);
             this.PerformLayout();
 

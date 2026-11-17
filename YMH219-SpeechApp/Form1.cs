@@ -1,20 +1,143 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace YMH219_SpeechApp
 {
+    // Form sadece arayüzü ve olayları yönetir; okuma işi SesOkuyucu sınıfındadır.
     public partial class Form1 : Form
     {
+        private SesOkuyucu okuyucu;
+
         public Form1()
         {
             InitializeComponent();
+
+            try
+            {
+                okuyucu = new SesOkuyucu();
+                okuyucu.OkumaBitti += Okuyucu_OkumaBitti;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ses sentezleyici başlatılamadı. Bilgisayarda ses çıkış cihazı ve yüklü bir ses (voice) olduğundan emin olun.\n\nDetay: " + ex.Message,
+                    "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                btnBaslat.Enabled = false;
+            }
+        }
+
+        // Başlat: metni okumaya başlar
+        private void btnBaslat_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(rtbMetin.Text))
+                {
+                    MessageBox.Show("Okunacak bir metin yazın.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                okuyucu.Oku(rtbMetin.Text);
+                ButonDurumlariniAyarla(okuyor: true);
+                lblDurum.Text = "Durum: Okunuyor...";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Metin okunamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ButonDurumlariniAyarla(okuyor: false);
+            }
+        }
+
+        // Duraklat / Devam: aynı buton iki işi yapar
+        private void btnDuraklat_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (okuyucu.Duraklatildi)
+                {
+                    okuyucu.Devam();
+                    btnDuraklat.Text = "Duraklat";
+                    lblDurum.Text = "Durum: Okunuyor...";
+                }
+                else
+                {
+                    okuyucu.Duraklat();
+                    btnDuraklat.Text = "Devam";
+                    lblDurum.Text = "Durum: Duraklatıldı";
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("İşlem yapılamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Durdur: okumayı keser. Buton durumları OkumaBitti olayında sıfırlanır.
+        private void btnDurdur_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                okuyucu.Durdur();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Okuma durdurulamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Temizle: okuma varsa durdurur, metin kutusunu boşaltır
+        private void btnTemizle_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (okuyucu != null && okuyucu.Calisiyor)
+                    okuyucu.Durdur();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Okuma durdurulamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            rtbMetin.Clear();
+        }
+
+        // Okuma bitince (ya da durdurulunca) butonlar ve durum etiketi eski haline döner.
+        // Olay başka bir thread'den gelebileceği için arayüze dokunmadan önce
+        // InvokeRequired kontrolü yapılır; arayüz sadece kendi thread'inden güncellenebilir.
+        private void Okuyucu_OkumaBitti(object sender, EventArgs e)
+        {
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action(() => Okuyucu_OkumaBitti(sender, e)));
+                return;
+            }
+
+            ButonDurumlariniAyarla(okuyor: false);
+            lblDurum.Text = "Durum: Beklemede";
+        }
+
+        private void ButonDurumlariniAyarla(bool okuyor)
+        {
+            btnBaslat.Enabled = !okuyor;
+            btnDuraklat.Enabled = okuyor;
+            btnDurdur.Enabled = okuyor;
+            btnDuraklat.Text = "Duraklat";
+        }
+
+        // Form kapanırken okuma varsa durdurulur ve kaynaklar serbest bırakılır
+        private void Form1_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            try
+            {
+                if (okuyucu != null)
+                {
+                    okuyucu.OkumaBitti -= Okuyucu_OkumaBitti;
+                    okuyucu.Dispose();
+                    okuyucu = null;
+                }
+            }
+            catch (Exception)
+            {
+                // Kapanırken oluşan hata kullanıcıya gösterilmez, uygulama zaten kapanıyor
+            }
         }
     }
 }
