@@ -23,18 +23,108 @@
         #region Windows Form Designer üretilen kod
 
         /// <summary>
-        /// Tasarımcı desteği için gerekli metot - bu metodun 
+        /// Tasarımcı desteği için gerekli metot - bu metodun
         ///içeriğini kod düzenleyici ile değiştirmeyin.
         /// </summary>
         private void InitializeComponent()
         {
-            this.components = new System.ComponentModel.Container();
+            this.lblMetin = new System.Windows.Forms.Label();
+            this.rtbMetin = new System.Windows.Forms.RichTextBox();
+            this.btnBaslat = new System.Windows.Forms.Button();
+            this.btnDuraklat = new System.Windows.Forms.Button();
+            this.btnDurdur = new System.Windows.Forms.Button();
+            this.btnTemizle = new System.Windows.Forms.Button();
+            this.lblDurum = new System.Windows.Forms.Label();
+            this.SuspendLayout();
+            //
+            // lblMetin
+            //
+            this.lblMetin.AutoSize = true;
+            this.lblMetin.Location = new System.Drawing.Point(12, 12);
+            this.lblMetin.Name = "lblMetin";
+            this.lblMetin.Size = new System.Drawing.Size(103, 16);
+            this.lblMetin.Text = "Okunacak metin:";
+            //
+            // rtbMetin
+            //
+            this.rtbMetin.Location = new System.Drawing.Point(12, 34);
+            this.rtbMetin.Name = "rtbMetin";
+            this.rtbMetin.Size = new System.Drawing.Size(560, 240);
+            this.rtbMetin.TabIndex = 0;
+            this.rtbMetin.Text = "";
+            //
+            // btnBaslat
+            //
+            this.btnBaslat.Location = new System.Drawing.Point(12, 288);
+            this.btnBaslat.Name = "btnBaslat";
+            this.btnBaslat.Size = new System.Drawing.Size(120, 34);
+            this.btnBaslat.TabIndex = 1;
+            this.btnBaslat.Text = "Başlat";
+            this.btnBaslat.UseVisualStyleBackColor = true;
+            //
+            // btnDuraklat
+            //
+            this.btnDuraklat.Enabled = false;
+            this.btnDuraklat.Location = new System.Drawing.Point(142, 288);
+            this.btnDuraklat.Name = "btnDuraklat";
+            this.btnDuraklat.Size = new System.Drawing.Size(120, 34);
+            this.btnDuraklat.TabIndex = 2;
+            this.btnDuraklat.Text = "Duraklat";
+            this.btnDuraklat.UseVisualStyleBackColor = true;
+            //
+            // btnDurdur
+            //
+            this.btnDurdur.Enabled = false;
+            this.btnDurdur.Location = new System.Drawing.Point(272, 288);
+            this.btnDurdur.Name = "btnDurdur";
+            this.btnDurdur.Size = new System.Drawing.Size(120, 34);
+            this.btnDurdur.TabIndex = 3;
+            this.btnDurdur.Text = "Durdur";
+            this.btnDurdur.UseVisualStyleBackColor = true;
+            //
+            // btnTemizle
+            //
+            this.btnTemizle.Location = new System.Drawing.Point(402, 288);
+            this.btnTemizle.Name = "btnTemizle";
+            this.btnTemizle.Size = new System.Drawing.Size(120, 34);
+            this.btnTemizle.TabIndex = 4;
+            this.btnTemizle.Text = "Temizle";
+            this.btnTemizle.UseVisualStyleBackColor = true;
+            //
+            // lblDurum
+            //
+            this.lblDurum.AutoSize = true;
+            this.lblDurum.Location = new System.Drawing.Point(12, 340);
+            this.lblDurum.Name = "lblDurum";
+            this.lblDurum.Size = new System.Drawing.Size(79, 16);
+            this.lblDurum.Text = "Durum: Beklemede";
+            //
+            // Form1
+            //
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
-            this.Text = "Form1";
+            this.ClientSize = new System.Drawing.Size(584, 371);
+            this.Controls.Add(this.lblMetin);
+            this.Controls.Add(this.rtbMetin);
+            this.Controls.Add(this.btnBaslat);
+            this.Controls.Add(this.btnDuraklat);
+            this.Controls.Add(this.btnDurdur);
+            this.Controls.Add(this.btnTemizle);
+            this.Controls.Add(this.lblDurum);
+            this.Name = "Form1";
+            this.Text = "Konuşma Uygulaması";
+            this.ResumeLayout(false);
+            this.PerformLayout();
+
         }
 
         #endregion
+
+        private System.Windows.Forms.Label lblMetin;
+        private System.Windows.Forms.RichTextBox rtbMetin;
+        private System.Windows.Forms.Button btnBaslat;
+        private System.Windows.Forms.Button btnDuraklat;
+        private System.Windows.Forms.Button btnDurdur;
+        private System.Windows.Forms.Button btnTemizle;
+        private System.Windows.Forms.Label lblDurum;
     }
 }
-
