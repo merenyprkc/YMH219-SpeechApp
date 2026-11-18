@@ -124,6 +124,38 @@ namespace YMH219_SpeechApp
             rtbMetin.Clear();
         }
 
+        // Dinlemeyi Başlat: mikrofonu dinleyip konuşulanı metin alanına yazar
+        private void btnDinle_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                taniyici.Baslat();
+                btnDinle.Enabled = false;
+                btnDinlemeyiDurdur.Enabled = true;
+                lblDurum.Text = "Durum: Dinleniyor...";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Dinleme başlatılamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Dinlemeyi Durdur
+        private void btnDinlemeyiDurdur_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                taniyici.Durdur();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Dinleme durdurulamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            btnDinle.Enabled = true;
+            btnDinlemeyiDurdur.Enabled = false;
+            lblDurum.Text = "Durum: Beklemede";
+        }
+
         // Okuma bitince (ya da durdurulunca) butonlar ve durum etiketi eski haline döner.
         // Olay başka bir thread'den gelebileceği için arayüze dokunmadan önce
         // InvokeRequired kontrolü yapılır; arayüz sadece kendi thread'inden güncellenebilir.

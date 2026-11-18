@@ -34,6 +34,8 @@
             this.btnDuraklat = new System.Windows.Forms.Button();
             this.btnDurdur = new System.Windows.Forms.Button();
             this.btnTemizle = new System.Windows.Forms.Button();
+            this.btnDinle = new System.Windows.Forms.Button();
+            this.btnDinlemeyiDurdur = new System.Windows.Forms.Button();
             this.lblDurum = new System.Windows.Forms.Label();
             this.SuspendLayout();
             //
@@ -43,7 +45,7 @@
             this.lblMetin.Location = new System.Drawing.Point(12, 12);
             this.lblMetin.Name = "lblMetin";
             this.lblMetin.Size = new System.Drawing.Size(103, 16);
-            this.lblMetin.Text = "Okunacak metin:";
+            this.lblMetin.Text = "Metin:";
             //
             // rtbMetin
             //
@@ -98,7 +100,7 @@
             // lblDurum
             //
             this.lblDurum.AutoSize = true;
-            this.lblDurum.Location = new System.Drawing.Point(12, 340);
+            this.lblDurum.Location = new System.Drawing.Point(12, 385);
             this.lblDurum.Name = "lblDurum";
             this.lblDurum.Size = new System.Drawing.Size(79, 16);
             this.lblDurum.Text = "Durum: Beklemede";
@@ -106,13 +108,15 @@
             // Form1
             //
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(584, 371);
+            this.ClientSize = new System.Drawing.Size(584, 415);
             this.Controls.Add(this.lblMetin);
             this.Controls.Add(this.rtbMetin);
             this.Controls.Add(this.btnBaslat);
             this.Controls.Add(this.btnDuraklat);
             this.Controls.Add(this.btnDurdur);
             this.Controls.Add(this.btnTemizle);
+            this.Controls.Add(this.btnDinle);
+            this.Controls.Add(this.btnDinlemeyiDurdur);
             this.Controls.Add(this.lblDurum);
             this.Name = "Form1";
             this.Text = "Konuşma Uygulaması";
@@ -130,6 +134,8 @@
         private System.Windows.Forms.Button btnDuraklat;
         private System.Windows.Forms.Button btnDurdur;
         private System.Windows.Forms.Button btnTemizle;
+        private System.Windows.Forms.Button btnDinle;
+        private System.Windows.Forms.Button btnDinlemeyiDurdur;
         private System.Windows.Forms.Label lblDurum;
     }
 }
