@@ -7,6 +7,7 @@ namespace YMH219_SpeechApp
     public partial class Form1 : Form
     {
         private SesOkuyucu okuyucu;
+        private SesTaniyici taniyici;
 
         public Form1()
         {
@@ -23,6 +24,30 @@ namespace YMH219_SpeechApp
                     "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 btnBaslat.Enabled = false;
             }
+
+            try
+            {
+                taniyici = new SesTaniyici();
+                taniyici.MetinTanindi += Taniyici_MetinTanindi;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Konuşma tanıma başlatılamadı: " + ex.Message,
+                    "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Tanınan metin arka plan thread'inden gelir. Arayüz sadece kendi thread'inden
+        // güncellenebildiği için BeginInvoke ile arayüz thread'ine geçilir.
+        private void Taniyici_MetinTanindi(object sender, string metin)
+        {
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action(() => Taniyici_MetinTanindi(sender, metin)));
+                return;
+            }
+
+            rtbMetin.AppendText(metin + " ");
         }
 
         // Başlat: metni okumaya başlar
@@ -132,6 +157,13 @@ namespace YMH219_SpeechApp
                     okuyucu.OkumaBitti -= Okuyucu_OkumaBitti;
                     okuyucu.Dispose();
                     okuyucu = null;
+                }
+
+                if (taniyici != null)
+                {
+                    taniyici.MetinTanindi -= Taniyici_MetinTanindi;
+                    taniyici.Dispose();
+                    taniyici = null;
                 }
             }
             catch (Exception)
