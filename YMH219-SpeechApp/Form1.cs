@@ -29,12 +29,31 @@ namespace YMH219_SpeechApp
             {
                 taniyici = new SesTaniyici();
                 taniyici.MetinTanindi += Taniyici_MetinTanindi;
+                taniyici.HataOlustu += Taniyici_HataOlustu;
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Konuşma tanıma başlatılamadı: " + ex.Message,
-                    "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                // Tanıma dili yoksa dinleme butonu kapatılır, okuma özelliği çalışmaya devam eder
+                MessageBox.Show("Konuşma tanıma kullanılamıyor:\n" + ex.Message,
+                    "Hata", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                btnDinle.Enabled = false;
+                taniyici = null;
             }
+        }
+
+        // Dinleme sırasında hata olursa (arka plan thread'inden gelir) butonlar eski haline döner
+        private void Taniyici_HataOlustu(object sender, string mesaj)
+        {
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action(() => Taniyici_HataOlustu(sender, mesaj)));
+                return;
+            }
+
+            btnDinle.Enabled = true;
+            btnDinlemeyiDurdur.Enabled = false;
+            lblDurum.Text = "Durum: Beklemede";
+            MessageBox.Show(mesaj, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         // Tanınan metin arka plan thread'inden gelir. Arayüz sadece kendi thread'inden
@@ -132,7 +151,7 @@ namespace YMH219_SpeechApp
                 taniyici.Baslat();
                 btnDinle.Enabled = false;
                 btnDinlemeyiDurdur.Enabled = true;
-                lblDurum.Text = "Durum: Dinleniyor...";
+                lblDurum.Text = "Durum: Dinleniyor... (" + taniyici.Dil + ")";
             }
             catch (Exception ex)
             {
@@ -194,6 +213,7 @@ namespace YMH219_SpeechApp
                 if (taniyici != null)
                 {
                     taniyici.MetinTanindi -= Taniyici_MetinTanindi;
+                    taniyici.HataOlustu -= Taniyici_HataOlustu;
                     taniyici.Dispose();
                     taniyici = null;
                 }
