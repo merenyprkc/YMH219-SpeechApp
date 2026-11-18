@@ -7,5 +7,8 @@ obj/
 *.user
 *.suo
 
+# Vosk Türkçe modeli (büyük dosya, README'deki adımla indirilir)
+YMH219-SpeechApp/model/
+
 # Araç klasörleri
 .claude/

@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace YMH219_SpeechApp
@@ -52,7 +53,7 @@ namespace YMH219_SpeechApp
 
             btnDinle.Enabled = true;
             btnDinlemeyiDurdur.Enabled = false;
-            lblDurum.Text = "Durum: Beklemede";
+            DurumGoster("Beklemede", Color.Gray);
             MessageBox.Show(mesaj, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
@@ -82,7 +83,7 @@ namespace YMH219_SpeechApp
 
                 okuyucu.Oku(rtbMetin.Text);
                 ButonDurumlariniAyarla(okuyor: true);
-                lblDurum.Text = "Durum: Okunuyor...";
+                DurumGoster("Okunuyor...", Color.RoyalBlue);
             }
             catch (Exception ex)
             {
@@ -100,13 +101,13 @@ namespace YMH219_SpeechApp
                 {
                     okuyucu.Devam();
                     btnDuraklat.Text = "Duraklat";
-                    lblDurum.Text = "Durum: Okunuyor...";
+                    DurumGoster("Okunuyor...", Color.RoyalBlue);
                 }
                 else
                 {
                     okuyucu.Duraklat();
                     btnDuraklat.Text = "Devam";
-                    lblDurum.Text = "Durum: Duraklatıldı";
+                    DurumGoster("Duraklatıldı", Color.DarkOrange);
                 }
             }
             catch (Exception ex)
@@ -151,7 +152,7 @@ namespace YMH219_SpeechApp
                 taniyici.Baslat();
                 btnDinle.Enabled = false;
                 btnDinlemeyiDurdur.Enabled = true;
-                lblDurum.Text = "Durum: Dinleniyor... (" + taniyici.Dil + ")";
+                DurumGoster("Dinleniyor... (" + taniyici.Dil + ")", Color.Firebrick);
             }
             catch (Exception ex)
             {
@@ -172,7 +173,7 @@ namespace YMH219_SpeechApp
             }
             btnDinle.Enabled = true;
             btnDinlemeyiDurdur.Enabled = false;
-            lblDurum.Text = "Durum: Beklemede";
+            DurumGoster("Beklemede", Color.Gray);
         }
 
         // Okuma bitince (ya da durdurulunca) butonlar ve durum etiketi eski haline döner.
@@ -187,7 +188,14 @@ namespace YMH219_SpeechApp
             }
 
             ButonDurumlariniAyarla(okuyor: false);
-            lblDurum.Text = "Durum: Beklemede";
+            DurumGoster("Beklemede", Color.Gray);
+        }
+
+        // Hangi işlemin aktif olduğunu etiketin yazısı ve rengiyle gösterir
+        private void DurumGoster(string yazi, Color renk)
+        {
+            lblDurum.Text = yazi;
+            lblDurum.BackColor = renk;
         }
 
         private void ButonDurumlariniAyarla(bool okuyor)

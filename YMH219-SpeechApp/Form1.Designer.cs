@@ -97,18 +97,42 @@
             this.btnTemizle.UseVisualStyleBackColor = true;
             this.btnTemizle.Click += new System.EventHandler(this.btnTemizle_Click);
             //
+            // btnDinle
+            //
+            this.btnDinle.Location = new System.Drawing.Point(12, 332);
+            this.btnDinle.Name = "btnDinle";
+            this.btnDinle.Size = new System.Drawing.Size(160, 34);
+            this.btnDinle.TabIndex = 5;
+            this.btnDinle.Text = "Dinlemeyi Başlat";
+            this.btnDinle.UseVisualStyleBackColor = true;
+            this.btnDinle.Click += new System.EventHandler(this.btnDinle_Click);
+            //
+            // btnDinlemeyiDurdur
+            //
+            this.btnDinlemeyiDurdur.Enabled = false;
+            this.btnDinlemeyiDurdur.Location = new System.Drawing.Point(182, 332);
+            this.btnDinlemeyiDurdur.Name = "btnDinlemeyiDurdur";
+            this.btnDinlemeyiDurdur.Size = new System.Drawing.Size(160, 34);
+            this.btnDinlemeyiDurdur.TabIndex = 6;
+            this.btnDinlemeyiDurdur.Text = "Dinlemeyi Durdur";
+            this.btnDinlemeyiDurdur.UseVisualStyleBackColor = true;
+            this.btnDinlemeyiDurdur.Click += new System.EventHandler(this.btnDinlemeyiDurdur_Click);
+            //
             // lblDurum
             //
-            this.lblDurum.AutoSize = true;
-            this.lblDurum.Location = new System.Drawing.Point(12, 385);
+            this.lblDurum.BackColor = System.Drawing.Color.Gray;
+            this.lblDurum.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Bold);
+            this.lblDurum.ForeColor = System.Drawing.Color.White;
+            this.lblDurum.Location = new System.Drawing.Point(12, 382);
             this.lblDurum.Name = "lblDurum";
-            this.lblDurum.Size = new System.Drawing.Size(79, 16);
-            this.lblDurum.Text = "Durum: Beklemede";
+            this.lblDurum.Size = new System.Drawing.Size(560, 36);
+            this.lblDurum.Text = "Beklemede";
+            this.lblDurum.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             //
             // Form1
             //
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(584, 415);
+            this.ClientSize = new System.Drawing.Size(584, 434);
             this.Controls.Add(this.lblMetin);
             this.Controls.Add(this.rtbMetin);
             this.Controls.Add(this.btnBaslat);

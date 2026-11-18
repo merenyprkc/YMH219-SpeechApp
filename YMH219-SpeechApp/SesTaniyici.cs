@@ -1,17 +1,26 @@
 ﻿using System;
-using System.Linq;
-using System.Speech.Recognition;
+using System.IO;
+using System.Text.RegularExpressions;
+using NAudio.Wave;
+using Vosk;
 
 namespace YMH219_SpeechApp
 {
     // Mikrofondan konuşmayı metne çeviren sınıf (Speech-to-Text).
-    // Form bu sınıfı kullanır, SpeechRecognitionEngine ile ilgili işler sadece burada yapılır.
+    // Tanıma için Vosk (çevrimdışı, Türkçe modeli ile), mikrofon için NAudio kullanılır.
+    // Form bu sınıfı kullanır, tanıma ile ilgili işler sadece burada yapılır.
     public class SesTaniyici : IDisposable
     {
-        private readonly SpeechRecognitionEngine motor;
+        // Vosk modelinin klasörü: exe'nin yanındaki "model" klasörü
+        private static readonly string ModelKlasoru =
+            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "model");
 
-        // Kullanılan tanıma dilinin adı (örn. tr-TR, en-US)
-        public string Dil { get; private set; }
+        private readonly Model model;
+        private VoskRecognizer tanimaci;
+        private WaveInEvent mikrofon;
+
+        // Kullanılan tanıma dili
+        public string Dil { get { return "tr-TR"; } }
 
         // Bir cümle tanındığında tanınan metni form'a iletir
         public event EventHandler<string> MetinTanindi;
@@ -21,78 +30,127 @@ namespace YMH219_SpeechApp
 
         public SesTaniyici()
         {
-            // Windows'ta yüklü konuşma tanıma dillerine bakılır
-            var yuklu = SpeechRecognitionEngine.InstalledRecognizers();
-            if (yuklu.Count == 0)
+            // Model dosyaları yoksa kullanıcıya ne yapması gerektiği söylenir
+            if (!Directory.Exists(ModelKlasoru) ||
+                (!File.Exists(Path.Combine(ModelKlasoru, "final.mdl")) &&
+                 !Directory.Exists(Path.Combine(ModelKlasoru, "am"))))
             {
                 throw new InvalidOperationException(
-                    "Bilgisayarda yüklü bir konuşma tanıma dili bulunamadı. " +
-                    "Windows Ayarlar > Zaman ve dil > Konuşma bölümünden bir dil ekleyin.");
+                    "Türkçe konuşma tanıma modeli bulunamadı. Beklenen klasör:\n" + ModelKlasoru +
+                    "\n\nREADME'deki adımlara göre Vosk Türkçe modelini indirip 'model' klasörüne çıkarın.");
             }
 
-            // Önce Türkçe, yoksa İngilizce, o da yoksa yüklü olan ilk dil seçilir
-            RecognizerInfo secilen =
-                yuklu.FirstOrDefault(r => r.Culture.Name == "tr-TR") ??
-                yuklu.FirstOrDefault(r => r.Culture.TwoLetterISOLanguageName == "en") ??
-                yuklu[0];
-
-            Dil = secilen.Culture.Name;
-            motor = new SpeechRecognitionEngine(secilen);
-
-            // DictationGrammar: serbest konuşmayı (dikte) tanımak için hazır dil bilgisi
-            motor.LoadGrammar(new DictationGrammar());
-            motor.SpeechRecognized += Motor_SpeechRecognized;
-            motor.RecognizeCompleted += Motor_RecognizeCompleted;
+            Vosk.Vosk.SetLogLevel(-1); // Vosk'un konsol günlüklerini kapat
+            model = new Model(ModelKlasoru);
         }
 
-        // Varsayılan mikrofonu girdi olarak ayarlar ve dinlemeye başlar
+        // Varsayılan mikrofonu açar ve dinlemeye başlar
         public void Baslat()
         {
+            if (mikrofon != null)
+            {
+                // Önceki dinleme henüz tamamen kapanmamış
+                throw new InvalidOperationException("Önceki dinleme henüz kapanıyor, bir saniye sonra tekrar deneyin.");
+            }
+
+            if (WaveInEvent.DeviceCount == 0)
+            {
+                throw new InvalidOperationException(
+                    "Mikrofon bulunamadı. Bir mikrofon bağlı ve Windows'ta varsayılan cihaz olarak seçili olduğundan emin olun.");
+            }
+
             try
             {
-                motor.SetInputToDefaultAudioDevice();
-                motor.RecognizeAsync(RecognizeMode.Multiple);
+                // Vosk 16 kHz, 16 bit, tek kanal ses bekler
+                tanimaci = new VoskRecognizer(model, 16000.0f);
+                mikrofon = new WaveInEvent();
+                mikrofon.WaveFormat = new WaveFormat(16000, 16, 1);
+                mikrofon.DataAvailable += Mikrofon_DataAvailable;
+                mikrofon.RecordingStopped += Mikrofon_RecordingStopped;
+                mikrofon.StartRecording();
             }
             catch (UnauthorizedAccessException)
             {
+                Temizle();
                 throw new InvalidOperationException(
-                    "Mikrofona erişim engellendi. Windows Ayarlar > Gizlilik > Mikrofon bölümünden uygulamalara izin verin.");
+                    "Mikrofona erişim engellendi. Windows Ayarlar > Gizlilik ve güvenlik > Mikrofon bölümünden uygulamalara izin verin.");
             }
-            catch (InvalidOperationException)
+            catch (Exception ex)
             {
-                // Varsayılan ses girişi (mikrofon) bulunamadığında bu hata fırlatılır
+                Temizle();
                 throw new InvalidOperationException(
-                    "Mikrofon bulunamadı. Bir mikrofon bağlı ve varsayılan cihaz olarak seçili olduğundan emin olun.");
+                    "Mikrofon açılamadı. Başka bir uygulama kullanıyor olabilir veya erişim izni yok.\nDetay: " + ex.Message);
             }
         }
 
-        // Dinlemeyi durdurur
+        // Dinlemeyi durdurur. Kalan ses Mikrofon_RecordingStopped içinde işlenir.
         public void Durdur()
         {
-            motor.RecognizeAsyncCancel();
+            if (mikrofon != null)
+                mikrofon.StopRecording();
         }
 
-        // Bu olay arka plan thread'inden gelir, o yüzden arayüze doğrudan dokunulmaz;
-        // metin form'a olay ile iletilir ve orada BeginInvoke kullanılır.
-        private void Motor_SpeechRecognized(object sender, SpeechRecognizedEventArgs e)
+        // Mikrofondan ses geldikçe bu olay NAudio'nun kendi thread'inden çalışır,
+        // o yüzden arayüze doğrudan dokunulmaz; metin form'a olay ile iletilir
+        // ve orada BeginInvoke kullanılır.
+        private void Mikrofon_DataAvailable(object sender, WaveInEventArgs e)
         {
-            if (!string.IsNullOrWhiteSpace(e.Result.Text))
-                MetinTanindi?.Invoke(this, e.Result.Text);
+            var t = tanimaci;
+            if (t == null)
+                return;
+
+            // true dönerse bir cümle bitmiştir ve sonuç hazırdır
+            if (t.AcceptWaveform(e.Buffer, e.BytesRecorded))
+                MetniGonder(t.Result());
         }
 
-        // Dinleme hata ile biterse (iptal edilmesi hata sayılmaz) form'a bildirilir
-        private void Motor_RecognizeCompleted(object sender, RecognizeCompletedEventArgs e)
+        // Dinleme durunca (ya da hata olursa) kalan sesi işleyip kaynakları kapatır
+        private void Mikrofon_RecordingStopped(object sender, StoppedEventArgs e)
         {
-            if (e.Error != null)
-                HataOlustu?.Invoke(this, "Dinleme sırasında hata oluştu: " + e.Error.Message);
+            try
+            {
+                if (tanimaci != null)
+                    MetniGonder(tanimaci.FinalResult());
+            }
+            finally
+            {
+                Temizle();
+            }
+
+            if (e.Exception != null)
+                HataOlustu?.Invoke(this, "Dinleme sırasında hata oluştu: " + e.Exception.Message);
+        }
+
+        // Vosk sonucu {"text" : "merhaba dünya"} biçiminde gelir; metin kısmı alınır
+        private void MetniGonder(string json)
+        {
+            Match m = Regex.Match(json ?? "", "\"text\"\\s*:\\s*\"(.*?)\"");
+            if (m.Success && !string.IsNullOrWhiteSpace(m.Groups[1].Value))
+                MetinTanindi?.Invoke(this, m.Groups[1].Value);
+        }
+
+        private void Temizle()
+        {
+            if (mikrofon != null)
+            {
+                mikrofon.DataAvailable -= Mikrofon_DataAvailable;
+                mikrofon.RecordingStopped -= Mikrofon_RecordingStopped;
+                mikrofon.Dispose();
+                mikrofon = null;
+            }
+            if (tanimaci != null)
+            {
+                tanimaci.Dispose();
+                tanimaci = null;
+            }
         }
 
         public void Dispose()
         {
-            motor.SpeechRecognized -= Motor_SpeechRecognized;
-            motor.RecognizeCompleted -= Motor_RecognizeCompleted;
-            motor.RecognizeAsyncCancel();
-            motor.Dispose();
+            if (mikrofon != null)
+                mikrofon.DataAvailable -= Mikrofon_DataAvailable;
+            Temizle();
+            model.Dispose();
         }
     }
 }
