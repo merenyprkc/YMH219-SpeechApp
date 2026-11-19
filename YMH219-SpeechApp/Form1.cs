@@ -196,7 +196,9 @@ namespace YMH219_SpeechApp
             {
                 MessageBox.Show("Okuma durdurulamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            rtbMetin.Clear();
+            // Zaten boşsa yapılacak bir şey yok
+            if (rtbMetin.TextLength > 0)
+                rtbMetin.Clear();
         }
 
         // Hız ayarı (TrackBar): -10 ile 10 arası

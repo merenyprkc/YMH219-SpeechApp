@@ -56,6 +56,7 @@
             // rtbMetin
             //
             this.rtbMetin.Location = new System.Drawing.Point(12, 34);
+            this.rtbMetin.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
             this.rtbMetin.Name = "rtbMetin";
             this.rtbMetin.Size = new System.Drawing.Size(560, 240);
             this.rtbMetin.TabIndex = 0;
@@ -64,6 +65,7 @@
             // btnBaslat
             //
             this.btnBaslat.Location = new System.Drawing.Point(12, 288);
+            this.btnBaslat.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left));
             this.btnBaslat.Name = "btnBaslat";
             this.btnBaslat.Size = new System.Drawing.Size(120, 34);
             this.btnBaslat.TabIndex = 1;
@@ -75,6 +77,7 @@
             //
             this.btnDuraklat.Enabled = false;
             this.btnDuraklat.Location = new System.Drawing.Point(142, 288);
+            this.btnDuraklat.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left));
             this.btnDuraklat.Name = "btnDuraklat";
             this.btnDuraklat.Size = new System.Drawing.Size(120, 34);
             this.btnDuraklat.TabIndex = 2;
@@ -86,6 +89,7 @@
             //
             this.btnDurdur.Enabled = false;
             this.btnDurdur.Location = new System.Drawing.Point(272, 288);
+            this.btnDurdur.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left));
             this.btnDurdur.Name = "btnDurdur";
             this.btnDurdur.Size = new System.Drawing.Size(120, 34);
             this.btnDurdur.TabIndex = 3;
@@ -96,6 +100,7 @@
             // btnTemizle
             //
             this.btnTemizle.Location = new System.Drawing.Point(402, 288);
+            this.btnTemizle.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left));
             this.btnTemizle.Name = "btnTemizle";
             this.btnTemizle.Size = new System.Drawing.Size(120, 34);
             this.btnTemizle.TabIndex = 4;
@@ -106,6 +111,7 @@
             // btnDinle
             //
             this.btnDinle.Location = new System.Drawing.Point(12, 332);
+            this.btnDinle.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left));
             this.btnDinle.Name = "btnDinle";
             this.btnDinle.Size = new System.Drawing.Size(160, 34);
             this.btnDinle.TabIndex = 5;
@@ -117,6 +123,7 @@
             //
             this.btnDinlemeyiDurdur.Enabled = false;
             this.btnDinlemeyiDurdur.Location = new System.Drawing.Point(182, 332);
+            this.btnDinlemeyiDurdur.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left));
             this.btnDinlemeyiDurdur.Name = "btnDinlemeyiDurdur";
             this.btnDinlemeyiDurdur.Size = new System.Drawing.Size(160, 34);
             this.btnDinlemeyiDurdur.TabIndex = 6;
@@ -127,6 +134,7 @@
             // btnKaydet
             //
             this.btnKaydet.Location = new System.Drawing.Point(352, 332);
+            this.btnKaydet.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left));
             this.btnKaydet.Name = "btnKaydet";
             this.btnKaydet.Size = new System.Drawing.Size(170, 34);
             this.btnKaydet.TabIndex = 7;
@@ -138,6 +146,7 @@
             //
             this.lblHiz.AutoSize = true;
             this.lblHiz.Location = new System.Drawing.Point(12, 388);
+            this.lblHiz.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left));
             this.lblHiz.Name = "lblHiz";
             this.lblHiz.Text = "Okuma hızı:";
             //
@@ -147,6 +156,7 @@
             this.trkHiz.Location = new System.Drawing.Point(90, 380);
             this.trkHiz.Maximum = 10;
             this.trkHiz.Minimum = -10;
+            this.trkHiz.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left));
             this.trkHiz.Name = "trkHiz";
             this.trkHiz.Size = new System.Drawing.Size(190, 45);
             this.trkHiz.TabIndex = 8;
@@ -156,6 +166,7 @@
             //
             this.lblSes.AutoSize = true;
             this.lblSes.Location = new System.Drawing.Point(300, 388);
+            this.lblSes.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right));
             this.lblSes.Name = "lblSes";
             this.lblSes.Text = "Ses:";
             //
@@ -163,6 +174,7 @@
             //
             this.cmbSes.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbSes.Location = new System.Drawing.Point(340, 385);
+            this.cmbSes.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right));
             this.cmbSes.Name = "cmbSes";
             this.cmbSes.Size = new System.Drawing.Size(232, 24);
             this.cmbSes.TabIndex = 9;
@@ -174,6 +186,7 @@
             this.lblDurum.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Bold);
             this.lblDurum.ForeColor = System.Drawing.Color.White;
             this.lblDurum.Location = new System.Drawing.Point(12, 432);
+            this.lblDurum.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
             this.lblDurum.Name = "lblDurum";
             this.lblDurum.Size = new System.Drawing.Size(560, 36);
             this.lblDurum.Text = "Beklemede";
@@ -197,6 +210,7 @@
             this.Controls.Add(this.lblSes);
             this.Controls.Add(this.cmbSes);
             this.Controls.Add(this.lblDurum);
+            this.MinimumSize = new System.Drawing.Size(616, 520);
             this.Name = "Form1";
             this.Text = "Konuşma Uygulaması";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.Form1_FormClosing);
