@@ -4,11 +4,15 @@ using System.Windows.Forms;
 
 namespace YMH219_SpeechApp
 {
-    // Form sadece arayüzü ve olayları yönetir; okuma işi SesOkuyucu sınıfındadır.
+    // Form sadece arayüzü ve olayları yönetir; okuma işi SesOkuyucu, dinleme işi SesTaniyici sınıfındadır.
     public partial class Form1 : Form
     {
+        // Uygulamanın o an hangi işlemi yaptığı. Aynı anda sadece biri aktif olabilir.
+        private enum Islem { Beklemede, Okuyor, Duraklatildi, Dinliyor }
+
         private SesOkuyucu okuyucu;
         private SesTaniyici taniyici;
+        private Islem islem = Islem.Beklemede;
 
         public Form1()
         {
@@ -23,7 +27,7 @@ namespace YMH219_SpeechApp
             {
                 MessageBox.Show("Ses sentezleyici başlatılamadı. Bilgisayarda ses çıkış cihazı ve yüklü bir ses (voice) olduğundan emin olun.\n\nDetay: " + ex.Message,
                     "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                btnBaslat.Enabled = false;
+                okuyucu = null;
             }
 
             try
@@ -34,15 +38,56 @@ namespace YMH219_SpeechApp
             }
             catch (Exception ex)
             {
-                // Tanıma dili yoksa dinleme butonu kapatılır, okuma özelliği çalışmaya devam eder
+                // Tanıma modeli yoksa dinleme kapatılır, okuma özelliği çalışmaya devam eder
                 MessageBox.Show("Konuşma tanıma kullanılamıyor:\n" + ex.Message,
                     "Hata", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                btnDinle.Enabled = false;
                 taniyici = null;
+            }
+
+            IslemiAyarla(Islem.Beklemede);
+        }
+
+        // Tek yerden hem durum etiketini hem de bütün butonların etkin/pasif durumunu ayarlar.
+        // Okuma ve dinleme aynı anda çalışamaz: biri aktifken diğerinin butonu pasif olur.
+        private void IslemiAyarla(Islem yeni)
+        {
+            islem = yeni;
+            bool bosta = (yeni == Islem.Beklemede);
+            bool okuma = (yeni == Islem.Okuyor || yeni == Islem.Duraklatildi);
+
+            btnBaslat.Enabled = bosta && okuyucu != null;
+            btnDuraklat.Enabled = okuma;
+            btnDurdur.Enabled = okuma;
+            btnDuraklat.Text = (yeni == Islem.Duraklatildi) ? "Devam" : "Duraklat";
+
+            btnDinle.Enabled = bosta && taniyici != null;
+            btnDinlemeyiDurdur.Enabled = (yeni == Islem.Dinliyor);
+
+            switch (yeni)
+            {
+                case Islem.Okuyor:
+                    DurumGoster("Okunuyor...", Color.RoyalBlue);
+                    break;
+                case Islem.Duraklatildi:
+                    DurumGoster("Duraklatıldı", Color.DarkOrange);
+                    break;
+                case Islem.Dinliyor:
+                    DurumGoster("Dinleniyor... (" + taniyici.Dil + ")", Color.Firebrick);
+                    break;
+                default:
+                    DurumGoster("Beklemede", Color.Gray);
+                    break;
             }
         }
 
-        // Dinleme sırasında hata olursa (arka plan thread'inden gelir) butonlar eski haline döner
+        // Hangi işlemin aktif olduğunu etiketin yazısı ve rengiyle gösterir
+        private void DurumGoster(string yazi, Color renk)
+        {
+            lblDurum.Text = yazi;
+            lblDurum.BackColor = renk;
+        }
+
+        // Dinleme sırasında hata olursa (arka plan thread'inden gelir) beklemeye dönülür
         private void Taniyici_HataOlustu(object sender, string mesaj)
         {
             if (InvokeRequired)
@@ -51,9 +96,7 @@ namespace YMH219_SpeechApp
                 return;
             }
 
-            btnDinle.Enabled = true;
-            btnDinlemeyiDurdur.Enabled = false;
-            DurumGoster("Beklemede", Color.Gray);
+            IslemiAyarla(Islem.Beklemede);
             MessageBox.Show(mesaj, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
@@ -73,6 +116,10 @@ namespace YMH219_SpeechApp
         // Başlat: metni okumaya başlar
         private void btnBaslat_Click(object sender, EventArgs e)
         {
+            // Dinleme sürerken okuma başlatılamaz
+            if (islem != Islem.Beklemede)
+                return;
+
             try
             {
                 if (string.IsNullOrWhiteSpace(rtbMetin.Text))
@@ -82,13 +129,12 @@ namespace YMH219_SpeechApp
                 }
 
                 okuyucu.Oku(rtbMetin.Text);
-                ButonDurumlariniAyarla(okuyor: true);
-                DurumGoster("Okunuyor...", Color.RoyalBlue);
+                IslemiAyarla(Islem.Okuyor);
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Metin okunamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                ButonDurumlariniAyarla(okuyor: false);
+                IslemiAyarla(Islem.Beklemede);
             }
         }
 
@@ -100,14 +146,12 @@ namespace YMH219_SpeechApp
                 if (okuyucu.Duraklatildi)
                 {
                     okuyucu.Devam();
-                    btnDuraklat.Text = "Duraklat";
-                    DurumGoster("Okunuyor...", Color.RoyalBlue);
+                    IslemiAyarla(Islem.Okuyor);
                 }
                 else
                 {
                     okuyucu.Duraklat();
-                    btnDuraklat.Text = "Devam";
-                    DurumGoster("Duraklatıldı", Color.DarkOrange);
+                    IslemiAyarla(Islem.Duraklatildi);
                 }
             }
             catch (Exception ex)
@@ -116,7 +160,7 @@ namespace YMH219_SpeechApp
             }
         }
 
-        // Durdur: okumayı keser. Buton durumları OkumaBitti olayında sıfırlanır.
+        // Durdur: okumayı keser. Beklemeye dönüş OkumaBitti olayında yapılır.
         private void btnDurdur_Click(object sender, EventArgs e)
         {
             try
@@ -147,16 +191,19 @@ namespace YMH219_SpeechApp
         // Dinlemeyi Başlat: mikrofonu dinleyip konuşulanı metin alanına yazar
         private void btnDinle_Click(object sender, EventArgs e)
         {
+            // Okuma sürerken dinleme başlatılamaz
+            if (islem != Islem.Beklemede)
+                return;
+
             try
             {
                 taniyici.Baslat();
-                btnDinle.Enabled = false;
-                btnDinlemeyiDurdur.Enabled = true;
-                DurumGoster("Dinleniyor... (" + taniyici.Dil + ")", Color.Firebrick);
+                IslemiAyarla(Islem.Dinliyor);
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Dinleme başlatılamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                IslemiAyarla(Islem.Beklemede);
             }
         }
 
@@ -171,12 +218,10 @@ namespace YMH219_SpeechApp
             {
                 MessageBox.Show("Dinleme durdurulamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            btnDinle.Enabled = true;
-            btnDinlemeyiDurdur.Enabled = false;
-            DurumGoster("Beklemede", Color.Gray);
+            IslemiAyarla(Islem.Beklemede);
         }
 
-        // Okuma bitince (ya da durdurulunca) butonlar ve durum etiketi eski haline döner.
+        // Okuma bitince (ya da durdurulunca) beklemeye dönülür.
         // Olay başka bir thread'den gelebileceği için arayüze dokunmadan önce
         // InvokeRequired kontrolü yapılır; arayüz sadece kendi thread'inden güncellenebilir.
         private void Okuyucu_OkumaBitti(object sender, EventArgs e)
@@ -187,26 +232,10 @@ namespace YMH219_SpeechApp
                 return;
             }
 
-            ButonDurumlariniAyarla(okuyor: false);
-            DurumGoster("Beklemede", Color.Gray);
+            IslemiAyarla(Islem.Beklemede);
         }
 
-        // Hangi işlemin aktif olduğunu etiketin yazısı ve rengiyle gösterir
-        private void DurumGoster(string yazi, Color renk)
-        {
-            lblDurum.Text = yazi;
-            lblDurum.BackColor = renk;
-        }
-
-        private void ButonDurumlariniAyarla(bool okuyor)
-        {
-            btnBaslat.Enabled = !okuyor;
-            btnDuraklat.Enabled = okuyor;
-            btnDurdur.Enabled = okuyor;
-            btnDuraklat.Text = "Duraklat";
-        }
-
-        // Form kapanırken okuma varsa durdurulur ve kaynaklar serbest bırakılır
+        // Form kapanırken okuma/dinleme varsa durdurulur ve kaynaklar serbest bırakılır
         private void Form1_FormClosing(object sender, FormClosingEventArgs e)
         {
             try
