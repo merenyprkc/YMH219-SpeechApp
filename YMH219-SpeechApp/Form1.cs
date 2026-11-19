@@ -42,6 +42,12 @@ namespace YMH219_SpeechApp
                 taniyici = new SesTaniyici();
                 taniyici.MetinTanindi += Taniyici_MetinTanindi;
                 taniyici.HataOlustu += Taniyici_HataOlustu;
+                taniyici.SeviyeDegisti += Taniyici_SeviyeDegisti;
+
+                // İlk seçenek Windows'un varsayılan mikrofonudur, sonra bulunan mikrofonlar gelir
+                cmbMikrofon.Items.Add("Windows varsayılanı");
+                cmbMikrofon.Items.AddRange(SesTaniyici.MikrofonlariGetir().ToArray());
+                cmbMikrofon.SelectedIndex = 0;
             }
             catch (Exception ex)
             {
@@ -70,6 +76,10 @@ namespace YMH219_SpeechApp
             // Hız ve ses sadece okuma yokken değiştirilebilir (sonraki okumada geçerli olur)
             trkHiz.Enabled = bosta && okuyucu != null;
             cmbSes.Enabled = bosta && okuyucu != null;
+
+            cmbMikrofon.Enabled = bosta && taniyici != null;
+            if (bosta)
+                prgSeviye.Value = 0;
 
             btnDinle.Enabled = bosta && taniyici != null;
             btnDinlemeyiDurdur.Enabled = (yeni == Islem.Dinliyor);
@@ -109,6 +119,19 @@ namespace YMH219_SpeechApp
 
             IslemiAyarla(Islem.Beklemede);
             MessageBox.Show(mesaj, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+        // Ses seviyesi mikrofon thread'inden gelir, BeginInvoke ile arayüz thread'ine geçilir
+        private void Taniyici_SeviyeDegisti(object sender, int seviye)
+        {
+            if (IsDisposed || !IsHandleCreated)
+                return;
+
+            BeginInvoke(new Action(() =>
+            {
+                if (islem == Islem.Dinliyor)
+                    prgSeviye.Value = Math.Max(0, Math.Min(100, seviye));
+            }));
         }
 
         // Tanınan metin arka plan thread'inden gelir. Arayüz sadece kendi thread'inden
@@ -265,6 +288,8 @@ namespace YMH219_SpeechApp
 
             try
             {
+                // 0. seçenek "Windows varsayılanı" (-1), diğerleri cihaz numarasıdır
+                taniyici.MikrofonNo = cmbMikrofon.SelectedIndex - 1;
                 taniyici.Baslat();
                 IslemiAyarla(Islem.Dinliyor);
             }
@@ -319,6 +344,7 @@ namespace YMH219_SpeechApp
                 {
                     taniyici.MetinTanindi -= Taniyici_MetinTanindi;
                     taniyici.HataOlustu -= Taniyici_HataOlustu;
+                    taniyici.SeviyeDegisti -= Taniyici_SeviyeDegisti;
                     taniyici.Dispose();
                     taniyici = null;
                 }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using NAudio.Wave;
@@ -18,12 +19,32 @@ namespace YMH219_SpeechApp
         private readonly Model model;
         private VoskRecognizer tanimaci;
         private WaveInEvent mikrofon;
+        private readonly object kilit = new object();
 
         // Kullanılan tanıma dili
         public string Dil { get { return "tr-TR"; } }
 
+        // Kullanılacak mikrofon numarası. -1: Windows'ta varsayılan olarak seçili mikrofon
+        public int MikrofonNo { get; set; } = -1;
+
+        // Bu dinleme oturumunda metin tanındı mı, ve duyulan en yüksek ses seviyesi (0-32767)
+        private bool metinTanindiMi;
+        private int enYuksekSeviye;
+
+        // Mikrofondan gelen ses seviyesi (0-100). Kullanıcı mikrofonun çalıştığını görsün diye.
+        public event EventHandler<int> SeviyeDegisti;
+
         // Bir cümle tanındığında tanınan metni form'a iletir
         public event EventHandler<string> MetinTanindi;
+
+        // Bilgisayardaki mikrofonların adlarını döndürür
+        public static List<string> MikrofonlariGetir()
+        {
+            var adlar = new List<string>();
+            for (int i = 0; i < WaveInEvent.DeviceCount; i++)
+                adlar.Add(WaveInEvent.GetCapabilities(i).ProductName);
+            return adlar;
+        }
 
         // Dinleme sırasında hata olursa (örn. mikrofon çıkarılırsa) form'a haber verir
         public event EventHandler<string> HataOlustu;
@@ -63,7 +84,10 @@ namespace YMH219_SpeechApp
             {
                 // Vosk 16 kHz, 16 bit, tek kanal ses bekler
                 tanimaci = new VoskRecognizer(model, 16000.0f);
+                metinTanindiMi = false;
+                enYuksekSeviye = 0;
                 mikrofon = new WaveInEvent();
+                mikrofon.DeviceNumber = MikrofonNo;
                 mikrofon.WaveFormat = new WaveFormat(16000, 16, 1);
                 mikrofon.DataAvailable += Mikrofon_DataAvailable;
                 mikrofon.RecordingStopped += Mikrofon_RecordingStopped;
@@ -95,13 +119,31 @@ namespace YMH219_SpeechApp
         // ve orada BeginInvoke kullanılır.
         private void Mikrofon_DataAvailable(object sender, WaveInEventArgs e)
         {
-            var t = tanimaci;
-            if (t == null)
-                return;
+            // Bu bloktaki sesin en yüksek genliği bulunur (16 bit örnekler)
+            int tepe = 0;
+            for (int i = 0; i + 1 < e.BytesRecorded; i += 2)
+            {
+                int deger = Math.Abs((int)BitConverter.ToInt16(e.Buffer, i));
+                if (deger > tepe) tepe = deger;
+            }
+            if (tepe > enYuksekSeviye) enYuksekSeviye = tepe;
+            SeviyeDegisti?.Invoke(this, Math.Min(100, tepe * 100 / 12000));
 
-            // true dönerse bir cümle bitmiştir ve sonuç hazırdır
-            if (t.AcceptWaveform(e.Buffer, e.BytesRecorded))
-                MetniGonder(t.Result());
+            string sonuc = null;
+
+            // Kilit: ana thread tanıyıcıyı kapatırken bu thread onu kullanmasın
+            lock (kilit)
+            {
+                if (tanimaci == null)
+                    return;
+
+                // true dönerse bir cümle bitmiştir ve sonuç hazırdır
+                if (tanimaci.AcceptWaveform(e.Buffer, e.BytesRecorded))
+                    sonuc = tanimaci.Result();
+            }
+
+            if (sonuc != null)
+                MetniGonder(sonuc);
         }
 
         // Dinleme durunca (ya da hata olursa) kalan sesi işleyip kaynakları kapatır
@@ -109,16 +151,29 @@ namespace YMH219_SpeechApp
         {
             try
             {
-                if (tanimaci != null)
-                    MetniGonder(tanimaci.FinalResult());
+                string sonuc = null;
+                lock (kilit)
+                {
+                    if (tanimaci != null)
+                        sonuc = tanimaci.FinalResult();
+                }
+                if (sonuc != null)
+                    MetniGonder(sonuc);
             }
             finally
             {
                 Temizle();
             }
 
+            SeviyeDegisti?.Invoke(this, 0);
+
             if (e.Exception != null)
                 HataOlustu?.Invoke(this, "Dinleme sırasında hata oluştu: " + e.Exception.Message);
+            else if (!metinTanindiMi && enYuksekSeviye < 800)
+                HataOlustu?.Invoke(this,
+                    "Mikrofondan ses algılanamadı.\n\n" +
+                    "* Doğru mikrofonun seçili olduğunu ve sesinin kapalı (mute) olmadığını kontrol edin.\n" +
+                    "* Windows Ayarlar > Gizlilik ve güvenlik > Mikrofon bölümünde masaüstü uygulamalarına izin verin.");
         }
 
         // Vosk sonucu {"text" : "merhaba dünya"} biçiminde gelir; metin kısmı alınır
@@ -126,29 +181,37 @@ namespace YMH219_SpeechApp
         {
             Match m = Regex.Match(json ?? "", "\"text\"\\s*:\\s*\"(.*?)\"");
             if (m.Success && !string.IsNullOrWhiteSpace(m.Groups[1].Value))
+            {
+                metinTanindiMi = true;
                 MetinTanindi?.Invoke(this, m.Groups[1].Value);
+            }
         }
 
         private void Temizle()
         {
-            if (mikrofon != null)
+            // Önce mikrofon kapatılır (ses akışı durur), sonra tanıyıcı serbest bırakılır.
+            // Mikrofon kilit dışında kapatılır, çünkü kapanırken ses thread'i kilidi bekliyor olabilir.
+            var eskiMikrofon = mikrofon;
+            mikrofon = null;
+            if (eskiMikrofon != null)
             {
-                mikrofon.DataAvailable -= Mikrofon_DataAvailable;
-                mikrofon.RecordingStopped -= Mikrofon_RecordingStopped;
-                mikrofon.Dispose();
-                mikrofon = null;
+                eskiMikrofon.DataAvailable -= Mikrofon_DataAvailable;
+                eskiMikrofon.RecordingStopped -= Mikrofon_RecordingStopped;
+                eskiMikrofon.Dispose();
             }
-            if (tanimaci != null)
+
+            lock (kilit)
             {
-                tanimaci.Dispose();
-                tanimaci = null;
+                if (tanimaci != null)
+                {
+                    tanimaci.Dispose();
+                    tanimaci = null;
+                }
             }
         }
 
         public void Dispose()
         {
-            if (mikrofon != null)
-                mikrofon.DataAvailable -= Mikrofon_DataAvailable;
             Temizle();
             model.Dispose();
         }

@@ -42,6 +42,9 @@
             this.trkHiz = new System.Windows.Forms.TrackBar();
             this.lblSes = new System.Windows.Forms.Label();
             this.cmbSes = new System.Windows.Forms.ComboBox();
+            this.lblMikrofon = new System.Windows.Forms.Label();
+            this.cmbMikrofon = new System.Windows.Forms.ComboBox();
+            this.prgSeviye = new System.Windows.Forms.ProgressBar();
             ((System.ComponentModel.ISupportInitialize)(this.trkHiz)).BeginInit();
             this.SuspendLayout();
             //
@@ -180,12 +183,37 @@
             this.cmbSes.TabIndex = 9;
             this.cmbSes.SelectedIndexChanged += new System.EventHandler(this.cmbSes_SelectedIndexChanged);
             //
+            // lblMikrofon
+            //
+            this.lblMikrofon.AutoSize = true;
+            this.lblMikrofon.Location = new System.Drawing.Point(12, 436);
+            this.lblMikrofon.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left));
+            this.lblMikrofon.Name = "lblMikrofon";
+            this.lblMikrofon.Text = "Mikrofon:";
+            //
+            // cmbMikrofon
+            //
+            this.cmbMikrofon.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbMikrofon.Location = new System.Drawing.Point(90, 433);
+            this.cmbMikrofon.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left));
+            this.cmbMikrofon.Name = "cmbMikrofon";
+            this.cmbMikrofon.Size = new System.Drawing.Size(300, 24);
+            this.cmbMikrofon.TabIndex = 10;
+            //
+            // prgSeviye
+            //
+            this.prgSeviye.Location = new System.Drawing.Point(402, 433);
+            this.prgSeviye.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right));
+            this.prgSeviye.Name = "prgSeviye";
+            this.prgSeviye.Size = new System.Drawing.Size(170, 24);
+            this.prgSeviye.TabIndex = 11;
+            //
             // lblDurum
             //
             this.lblDurum.BackColor = System.Drawing.Color.Gray;
             this.lblDurum.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Bold);
             this.lblDurum.ForeColor = System.Drawing.Color.White;
-            this.lblDurum.Location = new System.Drawing.Point(12, 432);
+            this.lblDurum.Location = new System.Drawing.Point(12, 478);
             this.lblDurum.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
             this.lblDurum.Name = "lblDurum";
             this.lblDurum.Size = new System.Drawing.Size(560, 36);
@@ -195,7 +223,7 @@
             // Form1
             //
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(584, 480);
+            this.ClientSize = new System.Drawing.Size(584, 526);
             this.Controls.Add(this.lblMetin);
             this.Controls.Add(this.rtbMetin);
             this.Controls.Add(this.btnBaslat);
@@ -209,8 +237,11 @@
             this.Controls.Add(this.trkHiz);
             this.Controls.Add(this.lblSes);
             this.Controls.Add(this.cmbSes);
+            this.Controls.Add(this.lblMikrofon);
+            this.Controls.Add(this.cmbMikrofon);
+            this.Controls.Add(this.prgSeviye);
             this.Controls.Add(this.lblDurum);
-            this.MinimumSize = new System.Drawing.Size(616, 520);
+            this.MinimumSize = new System.Drawing.Size(616, 566);
             this.Name = "Form1";
             this.Text = "Konuşma Uygulaması";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.Form1_FormClosing);
@@ -236,5 +267,8 @@
         private System.Windows.Forms.TrackBar trkHiz;
         private System.Windows.Forms.Label lblSes;
         private System.Windows.Forms.ComboBox cmbSes;
+        private System.Windows.Forms.Label lblMikrofon;
+        private System.Windows.Forms.ComboBox cmbMikrofon;
+        private System.Windows.Forms.ProgressBar prgSeviye;
     }
 }
