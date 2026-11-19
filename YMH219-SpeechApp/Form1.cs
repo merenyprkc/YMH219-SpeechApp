@@ -1,5 +1,7 @@
 using System;
 using System.Drawing;
+using System.IO;
+using System.Text;
 using System.Windows.Forms;
 
 namespace YMH219_SpeechApp
@@ -22,6 +24,11 @@ namespace YMH219_SpeechApp
             {
                 okuyucu = new SesOkuyucu();
                 okuyucu.OkumaBitti += Okuyucu_OkumaBitti;
+
+                // Yüklü sesleri ComboBox'a doldur
+                cmbSes.Items.AddRange(okuyucu.SesleriGetir().ToArray());
+                if (cmbSes.Items.Count > 0)
+                    cmbSes.SelectedIndex = 0;
             }
             catch (Exception ex)
             {
@@ -59,6 +66,10 @@ namespace YMH219_SpeechApp
             btnDuraklat.Enabled = okuma;
             btnDurdur.Enabled = okuma;
             btnDuraklat.Text = (yeni == Islem.Duraklatildi) ? "Devam" : "Duraklat";
+
+            // Hız ve ses sadece okuma yokken değiştirilebilir (sonraki okumada geçerli olur)
+            trkHiz.Enabled = bosta && okuyucu != null;
+            cmbSes.Enabled = bosta && okuyucu != null;
 
             btnDinle.Enabled = bosta && taniyici != null;
             btnDinlemeyiDurdur.Enabled = (yeni == Islem.Dinliyor);
@@ -186,6 +197,61 @@ namespace YMH219_SpeechApp
                 MessageBox.Show("Okuma durdurulamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             rtbMetin.Clear();
+        }
+
+        // Hız ayarı (TrackBar): -10 ile 10 arası
+        private void trkHiz_Scroll(object sender, EventArgs e)
+        {
+            try
+            {
+                okuyucu.Hiz = trkHiz.Value;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Hız ayarlanamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Ses seçimi (ComboBox)
+        private void cmbSes_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (cmbSes.SelectedItem != null)
+                    okuyucu.SesSec(cmbSes.SelectedItem.ToString());
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ses seçilemedi: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Metin alanındaki (dikte edilen) metni .txt dosyasına kaydeder
+        private void btnKaydet_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(rtbMetin.Text))
+            {
+                MessageBox.Show("Kaydedilecek bir metin yok.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                using (var pencere = new SaveFileDialog())
+                {
+                    pencere.Filter = "Metin dosyası (*.txt)|*.txt";
+                    pencere.FileName = "metin.txt";
+                    if (pencere.ShowDialog() == DialogResult.OK)
+                    {
+                        File.WriteAllText(pencere.FileName, rtbMetin.Text, Encoding.UTF8);
+                        MessageBox.Show("Metin kaydedildi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Dosya kaydedilemedi: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         // Dinlemeyi Başlat: mikrofonu dinleyip konuşulanı metin alanına yazar

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Speech.Synthesis;
 
 namespace YMH219_SpeechApp
@@ -29,6 +30,31 @@ namespace YMH219_SpeechApp
         public bool Calisiyor
         {
             get { return sentezleyici.State != SynthesizerState.Ready; }
+        }
+
+        // Okuma hızı: -10 (en yavaş) ile 10 (en hızlı) arası, 0 normal hızdır
+        public int Hiz
+        {
+            get { return sentezleyici.Rate; }
+            set { sentezleyici.Rate = value; }
+        }
+
+        // Bilgisayarda yüklü ve kullanılabilir seslerin adlarını döndürür
+        public List<string> SesleriGetir()
+        {
+            var adlar = new List<string>();
+            foreach (InstalledVoice ses in sentezleyici.GetInstalledVoices())
+            {
+                if (ses.Enabled)
+                    adlar.Add(ses.VoiceInfo.Name);
+            }
+            return adlar;
+        }
+
+        // Adı verilen sesi seçer (sonraki okumalarda kullanılır)
+        public void SesSec(string ad)
+        {
+            sentezleyici.SelectVoice(ad);
         }
 
         // Metni arka planda (arayüzü kilitlemeden) okumaya başlar

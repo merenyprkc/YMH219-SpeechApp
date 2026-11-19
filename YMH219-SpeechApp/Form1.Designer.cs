@@ -37,6 +37,12 @@
             this.btnDinle = new System.Windows.Forms.Button();
             this.btnDinlemeyiDurdur = new System.Windows.Forms.Button();
             this.lblDurum = new System.Windows.Forms.Label();
+            this.btnKaydet = new System.Windows.Forms.Button();
+            this.lblHiz = new System.Windows.Forms.Label();
+            this.trkHiz = new System.Windows.Forms.TrackBar();
+            this.lblSes = new System.Windows.Forms.Label();
+            this.cmbSes = new System.Windows.Forms.ComboBox();
+            ((System.ComponentModel.ISupportInitialize)(this.trkHiz)).BeginInit();
             this.SuspendLayout();
             //
             // lblMetin
@@ -118,12 +124,56 @@
             this.btnDinlemeyiDurdur.UseVisualStyleBackColor = true;
             this.btnDinlemeyiDurdur.Click += new System.EventHandler(this.btnDinlemeyiDurdur_Click);
             //
+            // btnKaydet
+            //
+            this.btnKaydet.Location = new System.Drawing.Point(352, 332);
+            this.btnKaydet.Name = "btnKaydet";
+            this.btnKaydet.Size = new System.Drawing.Size(170, 34);
+            this.btnKaydet.TabIndex = 7;
+            this.btnKaydet.Text = "Metni .txt Kaydet";
+            this.btnKaydet.UseVisualStyleBackColor = true;
+            this.btnKaydet.Click += new System.EventHandler(this.btnKaydet_Click);
+            //
+            // lblHiz
+            //
+            this.lblHiz.AutoSize = true;
+            this.lblHiz.Location = new System.Drawing.Point(12, 388);
+            this.lblHiz.Name = "lblHiz";
+            this.lblHiz.Text = "Okuma hızı:";
+            //
+            // trkHiz
+            //
+            this.trkHiz.LargeChange = 2;
+            this.trkHiz.Location = new System.Drawing.Point(90, 380);
+            this.trkHiz.Maximum = 10;
+            this.trkHiz.Minimum = -10;
+            this.trkHiz.Name = "trkHiz";
+            this.trkHiz.Size = new System.Drawing.Size(190, 45);
+            this.trkHiz.TabIndex = 8;
+            this.trkHiz.Scroll += new System.EventHandler(this.trkHiz_Scroll);
+            //
+            // lblSes
+            //
+            this.lblSes.AutoSize = true;
+            this.lblSes.Location = new System.Drawing.Point(300, 388);
+            this.lblSes.Name = "lblSes";
+            this.lblSes.Text = "Ses:";
+            //
+            // cmbSes
+            //
+            this.cmbSes.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbSes.Location = new System.Drawing.Point(340, 385);
+            this.cmbSes.Name = "cmbSes";
+            this.cmbSes.Size = new System.Drawing.Size(232, 24);
+            this.cmbSes.TabIndex = 9;
+            this.cmbSes.SelectedIndexChanged += new System.EventHandler(this.cmbSes_SelectedIndexChanged);
+            //
             // lblDurum
             //
             this.lblDurum.BackColor = System.Drawing.Color.Gray;
             this.lblDurum.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Bold);
             this.lblDurum.ForeColor = System.Drawing.Color.White;
-            this.lblDurum.Location = new System.Drawing.Point(12, 382);
+            this.lblDurum.Location = new System.Drawing.Point(12, 432);
             this.lblDurum.Name = "lblDurum";
             this.lblDurum.Size = new System.Drawing.Size(560, 36);
             this.lblDurum.Text = "Beklemede";
@@ -132,7 +182,7 @@
             // Form1
             //
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(584, 434);
+            this.ClientSize = new System.Drawing.Size(584, 480);
             this.Controls.Add(this.lblMetin);
             this.Controls.Add(this.rtbMetin);
             this.Controls.Add(this.btnBaslat);
@@ -141,10 +191,16 @@
             this.Controls.Add(this.btnTemizle);
             this.Controls.Add(this.btnDinle);
             this.Controls.Add(this.btnDinlemeyiDurdur);
+            this.Controls.Add(this.btnKaydet);
+            this.Controls.Add(this.lblHiz);
+            this.Controls.Add(this.trkHiz);
+            this.Controls.Add(this.lblSes);
+            this.Controls.Add(this.cmbSes);
             this.Controls.Add(this.lblDurum);
             this.Name = "Form1";
             this.Text = "Konuşma Uygulaması";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.Form1_FormClosing);
+            ((System.ComponentModel.ISupportInitialize)(this.trkHiz)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -161,5 +217,10 @@
         private System.Windows.Forms.Button btnDinle;
         private System.Windows.Forms.Button btnDinlemeyiDurdur;
         private System.Windows.Forms.Label lblDurum;
+        private System.Windows.Forms.Button btnKaydet;
+        private System.Windows.Forms.Label lblHiz;
+        private System.Windows.Forms.TrackBar trkHiz;
+        private System.Windows.Forms.Label lblSes;
+        private System.Windows.Forms.ComboBox cmbSes;
     }
 }
