@@ -2,9 +2,9 @@
 
 YMH219 Nesne Tabanlı Programlama dersi için hazırlanmış, Windows Forms (C#) ile yazılan bir **metni sese çevirme (Text-to-Speech)** ve **sesi metne çevirme (Speech-to-Text)** uygulamasıdır.
 
-**Ad Soyad:** ........................................
+**Ad Soyad:** Muhammed Eren Yaprakcı
 
-**Öğrenci No:** ........................................
+**Öğrenci No:** 250542006
 
 ## Amaç
 
